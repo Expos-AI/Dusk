@@ -1,0 +1,70 @@
+{
+  "manifest_version": 3,
+  "name": "Dusk — Dark Mode for Every Site",
+  "short_name": "Dusk",
+  "version": "1.1.0",
+  "description": "Gives any website a comfortable dark mode, leaves sites that are already dark alone, and keeps your photos and videos looking right.",
+  "icons": {
+    "16": "icons/on-16.png",
+    "32": "icons/on-32.png",
+    "48": "icons/on-48.png",
+    "128": "icons/on-128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Dusk",
+    "default_icon": {
+      "16": "icons/on-16.png",
+      "32": "icons/on-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "core.js",
+        "colors.js",
+        "recolor.js",
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Alt+Shift+S"
+      },
+      "description": "Open Dusk"
+    },
+    "toggle-site": {
+      "suggested_key": {
+        "default": "Alt+Shift+D",
+        "mac": "Alt+Shift+D"
+      },
+      "description": "Turn dark mode on or off for the current site"
+    },
+    "toggle-global": {
+      "suggested_key": {
+        "default": "Alt+Shift+A",
+        "mac": "Alt+Shift+A"
+      },
+      "description": "Turn Dusk on or off everywhere"
+    }
+  }
+}

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dusk</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <h1 class="mark">Dusk</h1>
+    <label class="power" title="Turn Dusk on or off on every site">
+      <span class="power-label">All sites</span>
+      <input type="checkbox" id="global" role="switch" class="switch">
+    </label>
+  </header>
+
+  <button class="scene" id="scene" role="switch" aria-checked="false" aria-describedby="status">
+    <svg class="sky" viewBox="0 0 312 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="day" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9FD0F0"/>
+          <stop offset="1" stop-color="#F7E9D2"/>
+        </linearGradient>
+        <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1E1A45"/>
+          <stop offset=".62" stop-color="#5B3F7E"/>
+          <stop offset="1" stop-color="#E39177"/>
+        </linearGradient>
+        <radialGradient id="sunGlow">
+          <stop offset="0" stop-color="#FFE7A8" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/>
+        </radialGradient>
+        <mask id="crescent">
+          <circle cx="0" cy="0" r="13" fill="#fff"/>
+          <circle cx="7" cy="-5" r="11" fill="#000"/>
+        </mask>
+      </defs>
+      <rect width="312" height="128" fill="url(#day)"/>
+      <rect class="dusk-sky" width="312" height="128" fill="url(#dusk)"/>
+      <g class="stars" fill="#FFF6E6">
+        <circle cx="34" cy="22" r="1.1"/><circle cx="72" cy="40" r=".8"/><circle cx="128" cy="16" r="1.2"/>
+        <circle cx="176" cy="34" r=".7"/><circle cx="214" cy="14" r="1"/><circle cx="262" cy="30" r=".9"/>
+        <circle cx="292" cy="12" r=".7"/><circle cx="150" cy="48" r=".6"/>
+      </g>
+      <g class="sun">
+        <circle cx="236" cy="44" r="30" fill="url(#sunGlow)"/>
+        <circle cx="236" cy="44" r="13" fill="#FFD27A"/>
+      </g>
+      <g class="moon">
+        <g transform="translate(244 38)">
+          <rect x="-14" y="-14" width="28" height="28" fill="#FFEFD6" mask="url(#crescent)"/>
+        </g>
+      </g>
+      <path class="hill hill-back" d="M0 92 C 40 78, 80 74, 124 84 S 210 98, 250 82 S 300 72, 312 76 V128 H0Z"/>
+      <path class="hill hill-front" d="M0 104 C 50 94, 92 98, 140 106 S 236 110, 312 96 V128 H0Z"/>
+    </svg>
+    <span class="scene-text">
+      <span class="host" id="host">This page</span>
+      <span class="scene-state" id="sceneState">Light</span>
+    </span>
+    <span class="knob" aria-hidden="true"></span>
+  </button>
+  <p class="status" id="status" aria-live="polite"></p>
+
+  <section class="block" aria-labelledby="lookTitle">
+    <div class="row-head">
+      <h2 id="lookTitle">Look</h2>
+      <button type="button" class="text-btn reset" id="resetLook" title="Use the look from all sites" hidden>Reset</button>
+      <div class="seg" role="radiogroup" aria-label="Apply look to">
+        <button type="button" role="radio" data-scope="site" aria-checked="false">This site</button>
+        <button type="button" role="radio" data-scope="all" aria-checked="true">All sites</button>
+      </div>
+    </div>
+    <div class="presets" id="presets" role="radiogroup" aria-label="Presets"></div>
+    <div class="sliders">
+      <label class="slider">
+        <span class="s-name">Brightness</span>
+        <input type="range" id="brightness" min="60" max="120" step="1">
+        <output for="brightness" id="brightnessOut"></output>
+      </label>
+      <label class="slider">
+        <span class="s-name">Contrast</span>
+        <input type="range" id="contrast" min="60" max="120" step="1">
+        <output for="contrast" id="contrastOut"></output>
+      </label>
+      <label class="slider">
+        <span class="s-name">Warmth</span>
+        <input type="range" id="sepia" min="0" max="60" step="1">
+        <output for="sepia" id="sepiaOut"></output>
+      </label>
+    </div>
+    <div class="row-head method" id="methodRow">
+      <h3 id="methodTitle">Method on this site</h3>
+      <div class="seg" role="radiogroup" aria-labelledby="methodTitle">
+        <button type="button" role="radio" data-engine="recolor" aria-checked="true" title="Rewrites the site's colors. Best for most sites.">Recolor</button>
+        <button type="button" role="radio" data-engine="filter" aria-checked="false" title="Flips the whole page. Works everywhere, but colors shift.">Invert</button>
+      </div>
+    </div>
+    <p class="hint" id="methodHint"></p>
+  </section>
+
+
+  <section class="block" aria-labelledby="whenTitle">
+    <div class="row-head">
+      <h2 id="whenTitle">When</h2>
+      <div class="select-wrap">
+        <select id="schedule" aria-labelledby="whenTitle">
+          <option value="always">Always</option>
+          <option value="system">When my system is dark</option>
+          <option value="hours">Between set hours</option>
+        </select>
+      </div>
+    </div>
+    <div class="hours" id="hours" hidden>
+      <label>From <input type="time" id="from"></label>
+      <label>to <input type="time" id="to"></label>
+    </div>
+    <label class="check-row">
+      <span>
+        <span class="cr-title">Leave already-dark sites alone</span>
+      </span>
+      <input type="checkbox" id="skipDark" role="switch" class="switch">
+    </label>
+  </section>
+
+  <footer class="foot">
+    <span id="shortcut" class="shortcut"></span>
+    <button type="button" class="text-btn" id="shortcuts">Shortcuts</button>
+  </footer>
+
+  <script src="../core.js"></script>
+  <script src="../colors.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
