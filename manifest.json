@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Dusk — Dark Mode for Every Site",
   "short_name": "Dusk",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Gives any website a comfortable dark mode, leaves sites that are already dark alone, and keeps your photos and videos looking right.",
   "icons": {
     "16": "icons/on-16.png",

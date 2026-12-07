@@ -397,13 +397,33 @@
   }
 
   const ATTRS = { fill: 'tx', stroke: 'tx', bgcolor: 'bg', color: 'tx' };
+
+  // Small SVGs are icons: their colors behave like text. Large ones are charts
+  // and illustrations, where light strokes and fills are gridlines and panels
+  // that should go dark.
+  function isLargeSvg(el) {
+    const svg = el.localName === 'svg' ? el : el.ownerSVGElement;
+    if (!svg) return false;
+    if (svg._duskLarge !== undefined) return svg._duskLarge;
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const w = Math.max(vb ? vb.width : 0, parseFloat(svg.getAttribute('width')) || 0);
+    return (svg._duskLarge = w > 96);
+  }
+  function attrKind(el, a, raw) {
+    if ((a === 'fill' || a === 'stroke') && isLargeSvg(el)) {
+      const c = K.parse(raw);
+      if (c && K.rgbToHsl(c[0], c[1], c[2])[2] > 0.6) return a === 'fill' ? 'bg' : 'bd';
+    }
+    return ATTRS[a];
+  }
+
   function processAttrs(el) {
     const marks = [];
     for (const a in ATTRS) {
       if (a === 'color' && el.localName !== 'font') continue;
       const raw = el.getAttribute(a);
       if (!raw) continue;
-      const v = color(ATTRS[a], raw.trim());
+      const v = color(attrKind(el, a, raw.trim()), raw.trim());
       if (!v) continue;
       marks.push(a);
       if (el.style.getPropertyValue(`--dusk-a-${a}`) !== v) el.style.setProperty(`--dusk-a-${a}`, v);
